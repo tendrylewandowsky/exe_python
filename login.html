@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sentinel Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #000; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .terminal { background: #0a0a0a; border: 1px solid #00ff41; border-radius: 4px; padding: 32px; width: 420px; font-family: 'Share Tech Mono', monospace; }
+        .term-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #1a1a1a; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .term-title { font-size: 12px; color: #00ff41; letter-spacing: 2px; margin: 0 auto; }
+        .ascii { color: #00ff41; font-size: 10px; line-height: 1.3; margin-bottom: 20px; opacity: .7; }
+        .prompt-line { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .prompt { color: #00ff41; font-size: 13px; white-space: nowrap; }
+        .term-input { background: transparent; border: none; border-bottom: 1px solid #00ff41; color: #00ff41; font-family: 'Share Tech Mono', monospace; font-size: 13px; width: 100%; outline: none; padding: 4px 0; letter-spacing: 1px; }
+        .term-input::placeholder { color: #1a5c1a; }
+        .blink { animation: blink 1s step-end infinite; color: #00ff41; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+        .btn-login { width: 100%; margin-top: 20px; background: transparent; border: 1px solid #00ff41; color: #00ff41; font-family: 'Share Tech Mono', monospace; font-size: 13px; letter-spacing: 2px; padding: 10px; cursor: pointer; transition: all .2s; border-radius: 2px; }
+        .btn-login:hover { background: #00ff41; color: #0a0a0a; }
+        .msg { font-size: 11px; margin-top: 12px; letter-spacing: 1px; min-height: 16px; text-align: center; }
+        .msg.err { color: #ff4444; }
+        .msg.ok { color: #00ff41; }
+        .status-line { display: flex; gap: 16px; margin-bottom: 20px; }
+        .status-item { font-size: 10px; color: #1a5c1a; letter-spacing: 1px; }
+        .status-item span { color: #00ff41; }
+        .scan-bar { height: 2px; background: #1a1a1a; border-radius: 1px; overflow: hidden; margin-bottom: 20px; }
+        .scan-fill { height: 100%; background: #00ff41; width: 0%; animation: scan 3s ease-in-out infinite; }
+        @keyframes scan { 0%{width:0%} 50%{width:100%} 100%{width:0%} }
+    </style>
+</head>
+<body>
+<div class="terminal">
+    <div class="term-bar">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <div class="term-title">SENTINEL // SECURE ACCESS</div>
+    </div>
+
+    <div class="ascii">
+██████╗ ██╗  ██╗ ██████╗ ███████╗███╗  ██╗██╗██╗  ██

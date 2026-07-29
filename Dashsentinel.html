@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard Sentinel</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f8f9fa; }
+        h2 { color: #2c3e50; }
+        
+        /* 📦 STRUCTURE DU MENU DÉROULANT (DROPDOWN COULISSANT) */
+        .dropdown-container {
+            display: inline-block;
+            margin-right: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .dropdown-btn {
+            background-color: white;
+            border: 1px solid #ccc;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            min-width: 160px;
+            text-align: left;
+            user-select: none;
+        }
+
+        .dropdown-btn::after {
+            content: " ▾";
+            float: right;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.15);
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            z-index: 1000;
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 5px 0;
+        }
+
+        /* Affichage au survol ou clic (géré par JS) */
+        .dropdown-container.open .dropdown-content {
+            display: block;
+        }
+
+        .dropdown-content label {
+            display: block;
+            padding: 8px 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .dropdown-content label:hover {
+            background-color: #f1f1f1;
+        }
+
+        .dropdown-content input {
+            margin-right: 10px;
+        }
+
+        /* ZONE DES DATES ET BOUTONS */
+        .date-section { margin-top: 15px; margin-bottom: 15px; }
+        .date-section input { padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #2980b9; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+
+<body>
+
+<h2>📊 Dashboard Sentinel</h2>
+
+<!-- ===================================== -->
+<!-- 🔥 ALIGNEMENT DES MENUS DÉROULANTS -->
+<!-- ===================================== -->
+<div class="filters-row">
+    <div class="dropdown-container">
+        <div class="dropdown-btn" onclick="toggleDropdown(this)">Sélectionner Status</div>
+        <div id="status_box" class="dropdown-content"></div>
+    </div>
+
+    <div class="dropdown-container">
+        <div class="dropdown-btn" onclick="toggleDropdown(this)">Sélectionner Equipe</div>
+        <div id="equipe_box" class="dropdown-content"></div>
+    </div>
+
+    <div class="dropdown-container">
+        <div class="dropdown-btn" onclick="toggleDropdown(this)">Sélectionner User</div>
+        <div id="user_box" class="dropdown-content"></div>
+    </div>
+
+    <div class="dropdown-container">
+        <div class="dropdown-btn" onclick="toggleDropdown(this)">Sélectionner Motifs</div>
+        <div id="motifs_box" class="dropdown-content"></div>
+    </div>
+
+    <div class="dropdown-container">
+        <div class="dropdown-btn" onclick="toggleDropdown(this)">Sélectionner Activité</div>
+        <div id="activite_box" class="dropdown-content"></div>
+    </div>
+</div>
+
+<!-- ===================================== -->
+<!-- 📅 FILTRE DATE -->
+<!-- ===================================== -->
+<div class="date-section">
+    <label>📅 Début :</label>
+    <input type="date" id="start_date">
+    &nbsp;&nbsp;
+    <label>Fin :</label>
+    <input type="date" id="end_date">
+</div>
+
+<button onclick="loadData()">🔍 Filtrer</button>
+
+<div id="loading" style="display:none; color:gray; margin-top:10px;">
+    Chargement...
+</div>
+
+<pre id="result"></pre>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+// =====================================
+// 🔄 OUVRIR / FERMER LES DROPDOWNS
+// =====================================
+function toggleDropdown(btn) {
+    const container = btn.parentElement;
+    
+    // Fermer les autres dropdowns ouverts
+    document.querySelectorAll('.dropdown-container').forEach(el => {
+        if (el !== container) el.classList.remove('open');
+    });
+    
+    // Basculer l'état actuel
+    container.classList.toggle('open');
+}
+
+// Fermer les menus si on clique n'importe où en dehors du menu
+window.onclick = function(event) {
+    if (!event.target.matches('.dropdown-btn') && !event.target.closest('.dropdown-content')) {
+        document.querySelectorAll('.dropdown-container').forEach(el => el.classList.remove('open'));
+    }
+}
+
+// =====================================
+// 🔥 METTRE À JOUR LE TITRE DU BOUTON
+// =====================================
+function updateButtonText(name, defaultText) {
+    const checkboxes = document.querySelectorAll(`.${name}-filter:checked`);
+    const btn = document.querySelector(`#${name}_box`).previousElementSibling;
+    
+    if (checkboxes.length === 0) {
+        btn.textContent = defaultText;
+    } else if (checkboxes.length === 1) {
+        btn.textContent = checkboxes[0].value;
+    } else {
+        btn.textContent = `(${checkboxes.length}) Sélectionnés`;
+    }
+}
+
+// =====================================
+// 🔥 CRÉER LE CONTENU DU DROPDOWN
+// =====================================
+function createCheckbox(containerId, name, values, defaultText) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+
+    values.forEach(v => {
+        if (!v) return;
+
+        const label = document.createElement("label");
+        label.innerHTML = `
+            <input type="checkbox" class="${name}-filter" value="${v}" onchange="updateButtonText('${name}', '${defaultText}')">
+            ${v}
+        `;
+        container.appendChild(label);
+    });
+}
+
+// =====================================
+// 🔥 CHARGER LES FILTRES DEPUIS L'API
+// =====================================
+async function loadFilters() {
+    const res = await fetch(`${API}/filters`);
+    const data = await res.json();
+
+    createCheckbox("status_box", "status", data.status, "Sélectionner Status");
+    createCheckbox("equipe_box", "equipe", data.equipe, "Sélectionner Equipe");
+    createCheckbox("user_box", "user", data.user, "Sélectionner User");
+    createCheckbox("motifs_box", "motifs", data.motifs, "Sélectionner Motifs");
+    createCheckbox("activite_box", "activite", data.activite, "Sélectionner Activité");
+}
+
+// =====================================
+// 🔥 CHARGER ET FILTRER LES DONNÉES
+// =====================================
+async function loadData() {
+    const loading = document.getElementById("loading");
+    const result = document.getElementById("result");
+
+    loading.style.display = "block";
+
+    try {
+        const params = new URLSearchParams();
+        const filterTypes = ["status", "equipe", "user", "motifs", "activite"];
+
+        // Extraction dynamique de tous les filtres cochés
+        filterTypes.forEach(type => {
+            document.querySelectorAll(`.${type}-filter:checked`).forEach(cb => {
+                params.append(type, cb.value);
+            });
+        });
+
+        // Extraction des filtres temporels
+        const start = document.getElementById("start_date").value;
+        const end = document.getElementById("end_date").value;
+
+        if (start) params.append("start_date", start);
+        if (end) params.append("end_date", end);
+
+        const url = `${API}/data?${params.toString()}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        result.textContent = JSON.stringify(data, null, 2);
+
+    } catch (err) {
+        result.textContent = "Erreur : " + err.message;
+    } finally {
+        loading.style.display = "none";
+    }
+}
+
+async function loadTCD() {
+
+    const res = await fetch("http://127.0.0.1:8000/tcd");
+    const json = await res.json();
+
+    const data = json.data;
+
+    let html = "<table border='1'><tr><th>User</th><th>Date</th><th>Total</th></tr>";
+
+    data.forEach(row => {
+        html += `
+            <tr>
+                <td>${row.user}</td>
+                <td>${row.date_jour}</td>
+                <td>${row.total}</td>
+            </tr>
+        `;
+    });
+
+    html += "</table>";
+
+    document.getElementById("result").innerHTML = html;
+}
+
+// =====================================
+// 🔥 ENCLENCHEMENT DE LA PAGE
+// =====================================
+document.addEventListener("DOMContentLoaded", async () => {
+    await loadFilters();
+    await loadData();
+    await loadTCD();
+});
+</script>
+
+</body>
+</html>

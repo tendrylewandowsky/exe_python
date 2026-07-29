@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mesa dans Pyodide</title>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+</head>
+<body>
+  <h3>Simulation Mesa :</h3>
+  <pre id="output"></pre>
+
+  <script>
+    async function runMesa() {
+      let pyodide = await loadPyodide();
+      await pyodide.loadPackage("mesa");
+
+      let code = `
+from mesa import Agent, Model
+from mesa.time import RandomActivation
+from mesa.space import Grid
+
+class SimpleAgent(Agent):
+    def step(self):
+        x, y = self.pos
+        new_pos = ((x+1)%5, (y+1)%5)
+        self.model.grid.move_agent(self, new_pos)
+        print(f"Agent {self.unique_id} bouge vers {new_pos}")
+
+class SimpleModel(Model):
+    def __init__(self, N):
+        self.num_agents = N
+        self.grid = Grid(5, 5, torus=True)
+        self.schedule = RandomActivation(self)
+        for i in range(self.num_agents):
+            a = SimpleAgent(i, self)
+            self.schedule.add(a)
+            self.grid.place_agent(a, (i%5, i%5))
+
+    def step(self):
+        self.schedule.step()
+
+model = SimpleModel(3)
+for i in range(5):
+    model.step()
+      `;
+
+      let result = await pyodide.runPythonAsync(code);
+      document.getElementById("output").textContent = result ?? "Simulation terminée.";
+    }
+    runMesa();
+  </script>
+</body>
+</html>

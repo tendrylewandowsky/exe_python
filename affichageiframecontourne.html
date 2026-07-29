@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Agent Pyodide</title>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+</head>
+<body>
+  <h2>Agent Pyodide connecté au serveur</h2>
+  <pre id="output">Initialisation...</pre>
+
+  <script>
+    let pyodide;
+
+    async function init() {
+      pyodide = await loadPyodide();
+      document.getElementById("output").textContent = "✅ Pyodide prêt";
+      runAgent();
+    }
+
+    async function runAgent() {
+      while (true) {
+        try {
+          let resp = await fetch("http://10.160.33.137:9001/command");
+          let cmd = await resp.json();
+
+          if (cmd.action === "exec" && cmd.code) {
+            try {
+              let result = await pyodide.runPythonAsync(cmd.code);
+              document.getElementById("output").textContent = "✅ Code exécuté\n" + result;
+
+              await fetch("http://10.160.33.137:9001/result", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: "ok", result })
+              });
+            } catch (err) {
+              document.getElementById("output").textContent = "❌ Erreur: " + err;
+            }
+          }
+        } catch (err) {
+          document.getElementById("output").textContent = "⏳ Serveur injoignable: " + err;
+        }
+        await new Promise(r => setTimeout(r, 3000)); // pause 3s
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

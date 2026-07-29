@@ -1,0 +1,23 @@
+# Environnements Python
+venv/
+venv3.13/
+__pycache__/
+*.pyc
+
+# Navigateurs Playwright (binaires téléchargés)
+ms-playwright/
+
+# Artefacts de build / packaging
+build/
+dist/
+dist1.0/
+
+# Bases de données locales (contiennent potentiellement des identifiants réels)
+*.db
+
+# Dossiers vides / temporaires
+Nouveau dossier/
+
+# Logs runtime nginx + archive redondante (le dossier extrait est déjà versionné)
+nginx-1.30.2/nginx-1.30.2/logs/
+nginx-1.30.2.zip

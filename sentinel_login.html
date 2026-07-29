@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Sentinel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .terminal {
+            background: #0a0a0a;
+            border: 1px solid #00ff41;
+            border-radius: 4px;
+            padding: 32px;
+            width: 420px;
+        }
+
+        .term-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        .term-title {
+            font-size: 12px;
+            color: #00ff41;
+            letter-spacing: 2px;
+            margin: 0 auto;
+        }
+
+        .ascii {
+            color: #00ff41;
+            font-size: 20px;
+            line-height: 1.3;
+            margin-bottom: 20px;
+            opacity: .7;
+        }
+
+        .status-line {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            font-size: 10px;
+            color: #1a5c1a;
+            letter-spacing: 1px;
+        }
+
+        .status-item span { color: #00ff41; }
+
+        .scan-bar {
+            height: 2px;
+            background: #1a1a1a;
+            border-radius: 1px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .scan-fill {
+            height: 100%;
+            background: #00ff41;
+            width: 0%;
+            animation: scan 3s ease-in-out infinite;
+        }
+
+        @keyframes scan {
+            0%   { width: 0%; }
+            50%  { width: 100%; }
+            100% { width: 0%; }
+        }
+
+        .prompt-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .prompt {
+            color: #00ff41;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .blink {
+            color: #00ff41;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0; }
+        }
+
+        input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #00ff41;
+            color: #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 13px;
+            outline: none;
+            padding: 4px 0;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        input::placeholder { color: #1a5c1a; }
+
+        button {
+            width: 100%;
+            margin-top: 8px;
+            background: transparent;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all .2s;
+            border-radius: 2px;
+        }
+
+        button:hover { background: #00ff41; color: #0a0a0a; }
+        button:active { transform: scale(.98); }
+
+        #msg {
+            font-size: 11px;
+            margin-top: 12px;
+            letter-spacing: 1px;
+            min-height: 16px;
+            text-align: center;
+            color: #ff4444;
+        }
+
+        #msg.ok { color: #00ff41; }
+    </style>
+</head>
+
+<body>
+
+<div class="terminal">
+
+    <div class="term-bar">
+        <div class="dot" style="background:#ff5f57"></div>
+        <div class="dot" style="background:#febc2e"></div>
+        <div class="dot" style="background:#28c840"></div>
+        <div class="term-title">SENTINEL // SECURE ACCESS</div>
+    </div>
+
+    <div class="ascii">
+       <h1>PHOENIX</h1> 
+       <br><br>
+
+        <h2>AUTHENTIFICATION</h2>
+    </div>
+
+    <div class="scan-bar"><div class="scan-fill"></div></div>
+
+    <div class="status-line">
+        <div class="status-item">SYS <span>ONLINE</span></div>
+        <div class="status-item">ENC <span>AES-256</span></div>
+        <div class="status-item">VPN <span>ACTIVE</span></div>
+        <div class="status-item">AUTH <span>REQUIRED</span></div>
+    </div>
+
+    <div class="prompt-line">
+        <span class="prompt">root@sentinel:~$</span>
+        <span class="prompt">user_id:</span>
+        <span class="blink">_</span>
+    </div>
+    <input id="user" placeholder="enter username..." autocomplete="off" spellcheck="false">
+
+    <div class="prompt-line">
+        <span class="prompt">root@sentinel:~$</span>
+        <span class="prompt">passwd:</span>
+        <span class="blink">_</span>
+    </div>
+    <input id="pass" type="password" placeholder="enter password..." autocomplete="off">
+
+    <button onclick="login()">[ AUTHENTICATE ]</button>
+
+    <p id="msg"></p>
+</div>
+
+<script>
+async function login() {
+
+    const user = document.getElementById("user").value;
+    const pass = document.getElementById("pass").value;
+    const msg  = document.getElementById("msg");
+
+    if (!user || !pass) {
+        msg.className = '';
+        msg.innerText = ">> ERROR: credentials required";
+        return;
+    }
+
+    console.log("🔐 LOGIN CLICK :", user);
+
+    if (!window.pyLogin) {
+        msg.className = '';
+        msg.innerText = ">> ERROR: Playwright bridge missing";
+        console.error("❌ pyLogin missing");
+        return;
+    }
+
+    try {
+        msg.className = 'ok';
+        msg.innerText = ">> authenticating...";
+
+        await window.pyLogin(user, pass);
+
+        console.log("✅ pyLogin envoyé");
+
+    } catch (err) {
+        console.error("❌ pyLogin error :", err);
+        msg.className = '';
+        msg.innerText = ">> ERROR: backend connection failed";
+    }
+}
+
+document.getElementById('user').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('pass').focus();
+});
+
+document.getElementById('pass').addEventListener('keydown', e => {
+    if (e.key === 'Enter') login();
+});
+</script>
+
+</body>
+</html>
